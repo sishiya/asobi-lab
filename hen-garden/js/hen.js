@@ -143,12 +143,13 @@ export const BREED = {
   chick: { base: c(.93, .72, .27), neck: c(.95, .75, .29), tail: c(.8, .55, .14), wing: c(.78, .52, .13), edge: c(.9, .72, .3), pat: [.2, 0, 0, 0], leg: c(.75, .45, .16) },
 };
 export function henMaterial(br, uni) {
-  const U = { uBase: { value: br.base }, uNeck: { value: br.neck }, uTail: { value: br.tail }, uWingC: { value: br.wing }, uEdge: { value: br.edge }, uPat: { value: new THREE.Vector4(...br.pat) }, uLeg: { value: br.leg }, uMech: { value: 0 }, uSp: { value: 0 }, uGlowC: { value: new THREE.Color(1, .35, .06) }, uPow: { value: 0 }, uFire: { value: 0 }, ...uni };
+  const U = { uBase: { value: br.base }, uNeck: { value: br.neck }, uTail: { value: br.tail }, uWingC: { value: br.wing }, uEdge: { value: br.edge }, uPat: { value: new THREE.Vector4(...br.pat) }, uLeg: { value: br.leg }, uMech: { value: 0 }, uSp: { value: 0 }, uGlowC: { value: new THREE.Color(1, .35, .06) }, uPow: { value: 0 }, uFire: { value: 0 }, uCtl: { value: new THREE.Vector4() }, ...uni };
   const o = {
     key: 'hen', uniforms: U,
-    vPars: 'attribute vec4 aF; attribute vec2 aR; attribute vec3 aSp, aSn; uniform float uSpread, uFluff; uniform vec3 uRuf; uniform float uMech, uSp; varying vec2 vM; float mFld(vec3 p, float r){ return clamp(p.y/.56,0.,1.)*.72 + r*.16 + .2*smoothstep(.41,.47,p.y)*step(0.,p.z); } varying vec4 vF; varying float vR; varying float vY; varying vec3 vO;',
-    vNormal: 'objectNormal = normalize(objectNormal + aSn*uSpread);',
-    vBegin: `{ vF = aF; vR = aR.x; vY = position.y; vO = position; float fd = mFld(position, aF.z); vM = vec2(uMech*1.36-.12-fd, uSp*1.36-.12-fd); float isF = step(.0001,aR.y); float wv = exp(-pow((vM.x-.04)*20.,2.)) + exp(-pow((vM.y-.04)*20.,2.)); transformed += aSp*uSpread; float a = aR.y; vec3 n0 = normalize(normal + aSn*uSpread);
+    // 舵: ひらいた翼のうしろの羽を、付け根をちょうつがいにして上げ下げする（uCtl: x 補助翼, y フラップ, zw 左右のスポイラー＝雨おおい）
+    vPars: 'attribute vec4 aF; attribute vec2 aR; attribute vec3 aSp, aSn; uniform float uSpread, uFluff; uniform vec3 uRuf; uniform float uMech, uSp; uniform vec4 uCtl; varying vec2 vM; float ctl(){ if(aR.x<1.5||(aR.x>2.5&&aR.x<9.5)) return 0.; float sd=sign(position.x+aSp.x); return uSpread*(aR.x>9.5?uCtl.x*sd+uCtl.y*.25:aF.w<.4?uCtl.y+uCtl.x*sd*.45:-(sd>0.?uCtl.z:uCtl.w)); } float mFld(vec3 p, float r){ return clamp(p.y/.56,0.,1.)*.72 + r*.16 + .2*smoothstep(.41,.47,p.y)*step(0.,p.z); } varying vec4 vF; varying float vR; varying float vY; varying vec3 vO;',
+    vNormal: 'objectNormal = normalize(objectNormal + aSn*uSpread); { float a=ctl()*smoothstep(.1,.3,aF.y); if(a!=0.){ float c=cos(a),s=sin(a); objectNormal.yz=vec2(objectNormal.y*c+objectNormal.z*s,objectNormal.z*c-objectNormal.y*s); } }',
+    vBegin: `{ vF = aF; vR = aR.x; vY = position.y; vO = position; float fd = mFld(position, aF.z); vM = vec2(uMech*1.36-.12-fd, uSp*1.36-.12-fd); float isF = step(.0001,aR.y); float wv = exp(-pow((vM.x-.04)*20.,2.)) + exp(-pow((vM.y-.04)*20.,2.)); transformed += aSp*uSpread; { float g=ctl(); if(g!=0.){ float w=max(aF.y-.2,0.)*(aF.w<.4?.125:.062); transformed.y-=sin(g)*w; transformed.z+=(1.-cos(g))*w; } } float a = aR.y; vec3 n0 = normalize(normal + aSn*uSpread);
       float fl = sin(uTime*(6.+aF.z*7.)+aF.z*50.+position.z*30.); transformed += n0*(isF*aF.y*wv*.009 + a*a*uFluff*.03 + a*a*uRuf.y*.011*(.6+.4*fl)) + vec3(uRuf.x,0.,uRuf.z)*a*a*.016*(.75+.25*fl); }`,
   };
   const m = fx(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6 }), { ...o,

@@ -41,6 +41,7 @@ export class Mecha {
       o.add(M(lathe([[0, .085], [.01, .082], [.019, .066], [.0245, .04], [.0255, -.03], [.021, -.045], [0, -.045]]), red), M(lathe([[.0262, .03], [.0275, .026], [.0275, .012], [.0262, .008]]), gold), M(lathe([[.0262, -.012], [.0275, -.016], [.0275, -.024], [.0262, -.028]]), steel), M(nozzle(.022), dark, [0, 0, -.045]), M(lathe([[.018, 0], [.0, -.002]]), this.hot, [0, 0, -.068]));
       for (let i = 0; i < 3; i++) o.add(M(new THREE.BoxGeometry(.003, .03, .045), steel, [Math.cos(i * 2.1 + .5) * .03, Math.sin(i * 2.1 + .5) * .03, -.03], [0, 0, i * 2.1 + .5 - 1.57]));
       o.add(M(new THREE.CylinderGeometry(.007, .009, .05, 10), steel, [-s * .02, -.022, 0], [0, 0, -s * .9])); flame(o, [0, 0, -.095], .02, .3, 'fire');
+      { const sh = new THREE.Shape(); sh.moveTo(.018, 0); sh.lineTo(-.020, .046); sh.lineTo(-.034, .046); sh.lineTo(-.026, 0); const rs = new THREE.Shape(); rs.moveTo(0, 0); rs.lineTo(-.008, .046); rs.lineTo(-.027, .043); rs.lineTo(-.024, .002); const ex = (q, d) => { const g = new THREE.ExtrudeGeometry(q, { depth: d, bevelEnabled: true, bevelSize: .0008, bevelThickness: .0008, bevelSegments: 1 }); g.translate(0, 0, -d / 2); g.rotateY(-Math.PI / 2); return g; }; const fin = new THREE.Group(); fin.position.set(s * .006, .022, -.004); fin.rotation.z = -s * .30; const rud = new THREE.Group(); rud.position.z = -.0275; rud.add(M(ex(rs, .0018), red), M(new THREE.CylinderGeometry(.0017, .0017, .046, 8).translate(0, .023, 0).rotateX(-.17), gold)); fin.add(M(ex(sh, .0028), white), rud); o.add(fin); (this.rud ??= []).push(rud); } // 垂直尾翼と方向舵
     }));
     // 尾の下の主エンジン
     part('main', B.body, [0, .285, -.17], [0, .01, .12], o => { o.add(M(lathe([[.045, .03], [.046, -.01], [.038, -.022], [.03, -.024]]), steel), M(nozzle(.034), dark, [0, 0, -.02]), M(lathe([[.026, 0], [0, -.002]]), this.hot, [0, 0, -.05])); flame(o, [0, 0, -.07], .03, .42, 'fire'); });
@@ -79,6 +80,7 @@ export class Mecha {
   at(p, v) { return v.copy(p.o.position).applyMatrix4(p.o.parent.matrix); }
   // thr: 推力 {fire, ion} 、swivel: ブースターの向き（1=真下）
   update(thr, swivel, power) {
+    for (const r of this.rud) r.rotation.y = this.rudder || 0;
     for (const p of this.parts) { p.o.visible = p.k > 0; if (!p.k) continue; const f = 1 - p.e; p.o.position.copy(p.at).addScaledVector(p.from, f); p.o.scale.setScalar(p.s); p.o.rotation.set(p.r0.x + p.turn[0] * f - (p.name === 'boost' ? 1.5708 * swivel : 0), p.r0.y + p.turn[1] * f, p.r0.z + p.turn[2] * f); }
     for (const f of this.flames) { const t = f.kind === 'ion' ? thr.ion : thr.fire; f.m.visible = t > .01; f.m.material.uniforms.uThr.value = Math.min(1.3, t); f.m.scale.set(f.r * (.8 + .3 * t), f.r * (.8 + .3 * t), f.L * (.25 + t) * (1 + .08 * Math.sin(G.uTime.value * 53 + f.r * 900))); }
     const c = this.glowC; this.glow.color.copy(c).multiplyScalar(.4 + 4.5 * power * (thr.ion > thr.fire ? .5 : 1) + 7 * this.pulse); this.hot.color.setRGB(1.2, .5, .15).lerp(new THREE.Color(.3, .8, 1.6), thr.ion > thr.fire ? 1 : 0).multiplyScalar(.05 + 5 * Math.max(thr.fire, thr.ion));

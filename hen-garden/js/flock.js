@@ -13,7 +13,7 @@ class Bird {
   constructor(flock, i, kind, breed, scale, geo, x, z) {
     Object.assign(this, { flock, i, kind, s: scale, x, z, S: SHAPE[kind], yaw: rr(-3, 3), v: 0, ph: R(), air: 0, vy: 0, bath: 0 });
     this.name = breed; this.chick = kind === 'chick'; this.L = (this.chick ? .42 : 1);
-    this.uni = { uSpread: { value: 0 }, uFluff: { value: 0 }, uRuf: { value: V() }, uMech: { value: 0 }, uSp: { value: 0 }, uGlowC: { value: new THREE.Color(1, .35, .06) }, uPow: { value: 0 }, uFire: { value: 0 } };
+    this.uni = { uSpread: { value: 0 }, uFluff: { value: 0 }, uRuf: { value: V() }, uMech: { value: 0 }, uSp: { value: 0 }, uGlowC: { value: new THREE.Color(1, .35, .06) }, uPow: { value: 0 }, uFire: { value: 0 }, uCtl: { value: new THREE.Vector4() } };
     const { mat, depth } = henMaterial(BREED[breed], this.uni); this.rest = restBones(this.S);
     const inv = this.rest.P.map((p, k) => new THREE.Matrix4().compose(p, this.rest.Q[k], one).invert());
     this.bones = this.rest.P.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; b.matrixWorldAutoUpdate = false; return b; });
