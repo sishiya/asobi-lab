@@ -115,16 +115,30 @@ cv.addEventListener('wheel', e => { e.preventDefault(); manual(); want.dist = cl
 $('#auto').onclick = () => setMode('auto'); $('#follow').onclick = () => { const i = who ? flock.birds.indexOf(who) + 1 : 0; setMode('follow', flock.birds[i % flock.birds.length]); };
 $('#time').onchange = e => { setTime(e.target.value); e.target.blur(); }; onLang(() => { const o = $('#time').options; [['朝', 'Dawn'], ['昼', 'Noon'], ['夕', 'Dusk']].forEach((w, i) => o[i].textContent = TX(...w)); });
 // 音ははじめから入り。ただし、最初に画面をさわるまでは鳴らさない（切ったら、次に開いたときも切ったまま）
-const MEM = 'asobi-lab/hen-garden/sound', mem = { on: true, voice: 100 }; try { Object.assign(mem, JSON.parse(localStorage.getItem(MEM) || '{}')); } catch { } const keepMem = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch { } };
+const MEM = 'asobi-lab/hen-garden/sound', mem = { on: true, voice: 100, main: 50 }; try { Object.assign(mem, JSON.parse(localStorage.getItem(MEM) || '{}')); } catch { } const keepMem = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch { } };
 let woke = false; function wake() { if (woke) return; woke = true; if (mem.on && !snd.isOn) flip(); }
-const showSnd = on => { $('#snd').setAttribute('aria-pressed', on); $('#snd2').setAttribute('aria-pressed', on); $('#snd2 span').textContent = on ? TX('音を切る', 'Sound off') : TX('音を出す', 'Sound on'); }; onLang(() => showSnd(woke ? snd.isOn : mem.on));
+const showSnd = on => { $('#snd').setAttribute('aria-pressed', on); $('#snd2').setAttribute('aria-pressed', on); queueMicrotask(() => drag || showMain()); $('#snd2 span').textContent = on ? TX('音を切る', 'Sound off') : TX('音を出す', 'Sound on'); }; onLang(() => showSnd(woke ? snd.isOn : mem.on));
 async function flip() { showSnd(!snd.isOn); const on = await snd.toggle(); showSnd(on); return on; }
-addEventListener('pointerup', e => { if (!body.contains('titling') && !e.target.closest?.('#snd,#snd2')) wake(); });
+addEventListener('pointerup', e => { if (!body.contains('titling') && !e.target.closest?.('#snd,#snd2,#vpop')) wake(); });
 const vols = document.querySelectorAll('[data-vol]'), showVol = () => { snd.vol = Math.pow(mem.voice / 100, 1.5); vols.forEach(v => { v.value = mem.voice; v.nextElementSibling.textContent = mem.voice; v.setAttribute('aria-valuetext', mem.voice + '%'); }); }; showVol();
 // 動かし終えたら、ひと声鳴いて大きさがわかる（止めているあいだは、試しの声のあいだだけ音を通す）
 let tryT = 0; async function tryVoice() { if (!mem.on || !snd.x) return; clearTimeout(tryT); if (held) { snd.mx.gain.setTargetAtTime(0, snd.x.currentTime, .01); snd.eg?.gain.setTargetAtTime(0, snd.x.currentTime, .01); await snd.x.resume(); } snd.play('cluck3', 0, { gain: .9, wet: .2 }); tryT = setTimeout(() => { if (held) snd.x.suspend(); }, 900); }
 vols.forEach(v => { v.oninput = () => { mem.voice = +v.value; showVol(); }; v.onchange = () => { wake(); keepMem(); tryVoice(); }; });
-$('#snd').onclick = $('#snd2').onclick = async () => { woke = true; const on = await flip(); mem.on = on; keepMem(); };
+const setOn = async on => { woke = true; mem.on = on; keepMem(); if (snd.isOn !== on) await flip(); }; $('#snd').onclick = () => setOn(!snd.isOn);
+// 全体の音量。音のボタンは、クリックで入り切り、おしたまま上下で音量。カーソルをのせる・指でさわると、下に音量のバーが出る（バーもじかに動かせる）
+const mains = document.querySelectorAll('[data-main]'), pop = $('#vpop'), sb = $('#snd2'), level = () => (woke ? snd.isOn : mem.on) ? mem.main : 0;
+const showMain = (v = level()) => { snd.mainVol = Math.pow(mem.main / 100, 1.5); mains.forEach(e => { e.value = v; e.nextElementSibling.textContent = v; e.setAttribute('aria-valuetext', v + '%'); }); pop.style.setProperty('--v', v / 100); pop.firstElementChild.textContent = v; pop.setAttribute('aria-valuenow', v); };
+const setMain = v => { v = clamp(Math.round(v), 0, 100); if (v) { mem.main = v; if (!snd.isOn) setOn(true); } else if (snd.isOn) setOn(false); showMain(v); }; // 0 まで下げたら「切」。前の大きさは覚えておく
+let popT = 0, drag = null; const popOn = ms => { clearTimeout(popT); const r = sb.getBoundingClientRect(); pop.style.left = r.left + r.width / 2 + 'px'; pop.style.top = r.bottom + 6 + 'px'; pop.tabIndex = 0; pop.classList.add('on'); if (ms) popOff(ms); }, popOff = ms => { clearTimeout(popT); popT = setTimeout(() => { if (!drag && document.activeElement !== pop) { pop.classList.remove('on'); pop.tabIndex = -1; } }, ms); };
+for (const el of [sb, pop]) { el.addEventListener('pointerenter', e => e.pointerType === 'mouse' && popOn()); el.addEventListener('pointerleave', e => e.pointerType === 'mouse' && popOff(350)); }
+sb.addEventListener('focus', () => sb.matches(':focus-visible') && popOn()); sb.addEventListener('blur', () => popOff(150)); pop.addEventListener('blur', () => popOff(150));
+const atBar = e => { const r = pop.lastElementChild.getBoundingClientRect(); return (r.bottom - e.clientY) / r.height * 100; };
+for (const el of [sb, pop]) el.addEventListener('pointerdown', e => { if (e.button || drag) return; el.setPointerCapture(e.pointerId); popOn(); drag = { id: e.pointerId, el, y: e.clientY, v: level(), keep: mem.main, go: el === pop }; if (el === pop) { e.preventDefault(); setMain(atBar(e)); } });
+for (const el of [sb, pop]) el.addEventListener('pointermove', e => { if (drag?.id !== e.pointerId) return; const d = drag.y - e.clientY; if (!drag.go && Math.abs(d) < 6) return; drag.go = true; if (el === pop) setMain(atBar(e)); else setMain(d > 0 ? drag.v + d / clamp(drag.y - 6, 24, 110) * (100 - drag.v) : drag.v + d / 110 * drag.v); }); // ボタンは画面の上のはしなので、上へは、はしまでで 100 になるように
+let dragged = false; const dragEnd = e => { if (drag?.id !== e.pointerId) return; dragged = drag.go && drag.el === sb; if (drag.go && !level()) mem.main = drag.keep; drag = null; keepMem(); showMain(); popOff(e.pointerType === 'mouse' && e.target.matches(':hover') ? 1e4 : 2500); setTimeout(() => dragged = false, 50); };
+for (const el of [sb, pop]) for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, dragEnd);
+sb.onclick = () => { if (dragged) return; setOn(!snd.isOn); }; mains.forEach(e => { e.oninput = () => setMain(+e.value); e.onchange = () => { keepMem(); tryVoice(); }; });
+pop.addEventListener('keydown', e => { const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.code]; if (d) { e.preventDefault(); e.stopPropagation(); setMain(level() + d); keepMem(); } }); showMain();
 $('#gear').onclick = () => { const s = $('#set'); s.hidden = !s.hidden; };
 const showInv = () => document.querySelectorAll('[data-inv]').forEach(b => b.setAttribute('aria-pressed', String(inv[b.dataset.inv] === (b.dataset.val === '1')))); document.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => { inv[b.dataset.inv] = b.dataset.val === '1'; try { localStorage.setItem(INV, JSON.stringify(inv)); } catch { } showInv(); }); showInv();
 

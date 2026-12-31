@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>にわとりの庭</title>
 <script>/* 言語 ja／en（まなびラボ・あそびラボ共通の決め方）: ?lang= → 前に選んだもの → ブラウザの言語。js は js/i18n.js の TX(日本語, 英語)、HTML は <span lang> の対 */(function(){var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("manabi-lang");}catch(e){}document.documentElement.lang=q==="en"||q==="ja"?q:s==="en"||s==="ja"?s:/^ja/i.test(navigator.language||"ja")?"ja":"en";})();</script>
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 <script src="../assets/power.js?v=1"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -21,6 +21,7 @@
 <p id="hint"><span lang="ja">地面をタップ：えさをまく　／　にわとりをタップ：ついていく</span><span lang="en">Tap the ground to scatter grain　/　Tap a hen to follow it</span></p>
 <button id="go" class="go"><i aria-hidden="true"></i><span lang="ja">旅立ち</span><span lang="en">Take flight</span></button>
 <button id="snd2" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span></span></button>
+<div id="vpop" role="slider" tabindex="-1" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" data-ja="音量" data-en="Volume"><output></output><i><b></b></i></div>
 <button id="hold" data-ja="止める（Esc・スペース）" data-en="Pause (Esc or Space)"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
 <button id="skip"><span lang="ja">スキップ</span><span lang="en">Skip</span><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg></button>
 <div id="boss" aria-hidden="true"><i></i></div>
@@ -32,7 +33,7 @@
   <p id="rank" data-ja="ランク" data-en="Rank"><b></b></p>
   <div class="in"><h2><span lang="ja">親玉、撃破</span><span lang="en">Boss down</span></h2><dl><div><dt><span lang="ja">撃破</span><span lang="en">Defeated</span></dt><dd><b data-k="kills"></b><small></small></dd></div><div><dt><span lang="ja">最長連続</span><span lang="en">Best streak</span></dt><dd><b data-k="best"></b></dd></div><div><dt><span lang="ja">被弾</span><span lang="en">Hits taken</span></dt><dd><b data-k="hits"></b></dd></div><div><dt><span lang="ja">時間</span><span lang="en">Time</span></dt><dd><b data-k="time"></b></dd></div></dl></div>
 </section>
-<div id="pause" role="dialog" data-ja="止めています" data-en="Paused" hidden><button id="cont"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span lang="ja">つづける</span><span lang="en">Resume</span></button><button id="quit"><span lang="ja">庭にもどる</span><span lang="en">Back to the garden</span></button><label class="vol"><span><span lang="ja">鳴き声の大きさ</span><span lang="en">Voice volume</span></span><input type="range" data-vol min="0" max="150" step="5"><output></output></label></div>
+<div id="pause" role="dialog" data-ja="止めています" data-en="Paused" hidden><button id="cont"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span lang="ja">つづける</span><span lang="en">Resume</span></button><button id="quit"><span lang="ja">庭にもどる</span><span lang="en">Back to the garden</span></button><label class="vol"><span><span lang="ja">全体の音量</span><span lang="en">Volume</span></span><input type="range" data-main min="0" max="100" step="5"><output></output></label><label class="vol"><span><span lang="ja">鳴き声の大きさ</span><span lang="en">Voice volume</span></span><input type="range" data-vol min="0" max="150" step="5"><output></output></label></div>
 <div id="veil" aria-hidden="true"><i></i><i></i><i></i></div>
 <nav id="bar">
   <div class="grp sel"><select id="time" data-ja="時間" data-en="Time of day"><option value="morning">朝</option><option value="noon">昼</option><option value="evening">夕</option></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div>
@@ -40,11 +41,11 @@
   <div class="grp"><button id="snd" aria-pressed="true" data-ja="音" data-en="Sound"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg></button><button id="gear" data-ja="設定" data-en="Settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button></div>
 </nav>
 <div id="set" hidden>
-  <label class="vol"><span><span lang="ja">鳴き声の大きさ</span><span lang="en">Voice volume</span></span><input type="range" data-vol min="0" max="150" step="5"><output></output></label>
+  <label class="vol"><span><span lang="ja">全体の音量</span><span lang="en">Volume</span></span><input type="range" data-main min="0" max="100" step="5"><output></output></label><label class="vol"><span><span lang="ja">鳴き声の大きさ</span><span lang="en">Voice volume</span></span><input type="range" data-vol min="0" max="150" step="5"><output></output></label>
   <div><span><span lang="ja">左右の回転</span><span lang="en">Turn left/right</span></span><button data-inv="x" data-val="0"><span lang="ja">ふつう</span><span lang="en">Normal</span></button><button data-inv="x" data-val="1"><span lang="ja">逆</span><span lang="en">Inverted</span></button></div>
   <div><span><span lang="ja">上下の回転</span><span lang="en">Tilt up/down</span></span><button data-inv="y" data-val="0"><span lang="ja">ふつう</span><span lang="en">Normal</span></button><button data-inv="y" data-val="1"><span lang="ja">逆</span><span lang="en">Inverted</span></button></div>
   <p class="v">ver. 0.1</p>
 </div>
-<script type="module" src="js/main.js?v=22"></script>
+<script type="module" src="js/main.js?v=23"></script>
 </body>
 </html>
