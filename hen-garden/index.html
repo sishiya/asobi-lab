@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🐓</text></svg>">
+<script>/* アクセス解析 Google Analytics 4（まなびラボと同じ ID。GitHub Pages で開いたときだけ。content_group でまなびラボと見分ける） */(function(){if(location.hostname!=='sishiya.github.io')return;var id='G-E2VPYKV2Y9',s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,content_group:'asobi-lab'});})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>にわとりの庭</title>
+<script>/* 言語 ja／en（まなびラボ・あそびラボ共通の決め方）: ?lang= → 前に選んだもの → ブラウザの言語。js は js/i18n.js の TX(日本語, 英語)、HTML は <span lang> の対 */(function(){var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("manabi-lang");}catch(e){}document.documentElement.lang=q==="en"||q==="ja"?q:s==="en"||s==="ja"?s:/^ja/i.test(navigator.language||"ja")?"ja":"en";})();</script>
+<link rel="stylesheet" href="css/style.css?v=16">
+<script src="../assets/power.js?v=1"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!-- 記号は文字で書かない（スマホで絵文字に変わるため） -->
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M4.500 8 12 16.500 19.500 8z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5z"/></symbol><symbol id="i-skip" viewBox="0 0 24 24"><path d="M2.5 5 12 12 2.5 19zM12 5l9.500 7L12 19z"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M10 3h2.200c.3 3 5.800 3.600 5.800 8.200 0 1.300-.4 2.500-1.100 3.500.2-3.400-2.300-4.700-4.700-5.500V17.500a3.900 3.300 0 1 1-2.200-3z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.2 5.0L10.5 2.5L13.5 2.5L13.8 5.0L15.7 5.8L17.6 4.2L19.8 6.4L18.2 8.3L19.0 10.2L21.5 10.5L21.5 13.5L19.0 13.8L18.2 15.7L19.8 17.6L17.6 19.8L15.7 18.2L13.8 19.0L13.5 21.5L10.5 21.5L10.2 19.0L8.3 18.2L6.4 19.8L4.2 17.6L5.8 15.7L5.0 13.8L2.5 13.5L2.5 10.5L5.0 10.2L5.8 8.3L4.2 6.4L6.4 4.2L8.3 5.8ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z"/></symbol></svg>
+<canvas id="c" data-ja="にわとりたちが歩きまわる庭" data-en="A garden where hens roam"></canvas>
+<div id="load"><span lang="ja">庭に草を植えています…</span><span lang="en">Planting the grass…</span></div>
+<main id="title"><div class="lang" role="group" aria-label="言語 Language"><button data-lang="ja" aria-label="日本語">JP</button><button data-lang="en" aria-label="English">EN</button></div><h1><span lang="ja">にわとりの庭</span><span lang="en">Hen Garden</span></h1><button id="t-go" class="go"><i aria-hidden="true"></i><span lang="ja">旅立ち</span><span lang="en">Take flight</span></button><button id="t-look"><span lang="ja">庭をながめる</span><span lang="en">Watch the garden</span></button></main>
+<p id="hint"><span lang="ja">地面をタップ：えさをまく　／　にわとりをタップ：ついていく</span><span lang="en">Tap the ground to scatter grain　/　Tap a hen to follow it</span></p>
+<button id="go" class="go"><i aria-hidden="true"></i><span lang="ja">旅立ち</span><span lang="en">Take flight</span></button>
+<button id="snd2" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span></span></button>
+<button id="hold" data-ja="止める（Esc・スペース）" data-en="Pause (Esc or Space)"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
+<button id="skip"><span lang="ja">スキップ</span><span lang="en">Skip</span><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg></button>
+<div id="boss" aria-hidden="true"><i></i></div>
+<div id="shield" role="img"></div>
+<p id="cap" role="status"></p>
+<p id="how"><span lang="ja">画面をなぞると、操縦できます</span><span lang="en">Drag anywhere to steer</span></p>
+<section id="res" data-ja="結果" data-en="Results" hidden>
+  <i class="band"></i><i class="edge"></i><i class="edge b"></i>
+  <p id="rank" data-ja="ランク" data-en="Rank"><b></b></p>
+  <div class="in"><h2><span lang="ja">親玉、撃破</span><span lang="en">Boss down</span></h2><dl><div><dt><span lang="ja">撃破</span><span lang="en">Defeated</span></dt><dd><b data-k="kills"></b><small></small></dd></div><div><dt><span lang="ja">最長連続</span><span lang="en">Best streak</span></dt><dd><b data-k="best"></b></dd></div><div><dt><span lang="ja">被弾</span><span lang="en">Hits taken</span></dt><dd><b data-k="hits"></b></dd></div><div><dt><span lang="ja">時間</span><span lang="en">Time</span></dt><dd><b data-k="time"></b></dd></div></dl></div>
+</section>
+<div id="pause" role="dialog" data-ja="止めています" data-en="Paused" hidden><button id="cont"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span lang="ja">つづける</span><span lang="en">Resume</span></button><button id="quit"><span lang="ja">庭にもどる</span><span lang="en">Back to the garden</span></button><label class="vol"><span><span lang="ja">鳴き声の大きさ</span><span lang="en">Voice volume</span></span><input type="range" data-vol min="0" max="150" step="5"><output></output></label></div>
+<div id="veil" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav id="bar">
+  <div class="grp sel"><select id="time" data-ja="時間" data-en="Time of day"><option value="morning">朝</option><option value="noon">昼</option><option value="evening">夕</option></select><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></div>
+  <div class="grp" role="group" data-ja="カメラ" data-en="Camera"><button id="auto" aria-pressed="true"><span lang="ja">ながめる</span><span lang="en">Drift</span></button><button id="follow" aria-pressed="false"><span lang="ja">ついていく</span><span lang="en">Follow</span></button></div>
+  <div class="grp"><button id="snd" aria-pressed="true" data-ja="音" data-en="Sound"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg></button><button id="gear" data-ja="設定" data-en="Settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+</nav>
+<div id="set" hidden>
+  <label class="vol"><span><span lang="ja">鳴き声の大きさ</span><span lang="en">Voice volume</span></span><input type="range" data-vol min="0" max="150" step="5"><output></output></label>
+  <div><span><span lang="ja">左右の回転</span><span lang="en">Turn left/right</span></span><button data-inv="x" data-val="0"><span lang="ja">ふつう</span><span lang="en">Normal</span></button><button data-inv="x" data-val="1"><span lang="ja">逆</span><span lang="en">Inverted</span></button></div>
+  <div><span><span lang="ja">上下の回転</span><span lang="en">Tilt up/down</span></span><button data-inv="y" data-val="0"><span lang="ja">ふつう</span><span lang="en">Normal</span></button><button data-inv="y" data-val="1"><span lang="ja">逆</span><span lang="en">Inverted</span></button></div>
+  <p class="v">ver. 0.1</p>
+</div>
+<script type="module" src="js/main.js?v=20"></script>
+</body>
+</html>

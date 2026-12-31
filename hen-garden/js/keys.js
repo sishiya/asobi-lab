@@ -1,0 +1,2 @@
+// 短編「旅立ち」の時刻表（秒）。曲は 120BPM（1拍 0.5 秒・1小節 2 秒）なので、見せ場は拍の頭に置く。惑星の曲の最後の一打（曲の 29.5 秒）が nova＝光の中へ消える瞬間、1秒の静けさのあと boom
+export const KEY = { pose: 22.2, fire: 24, lift: 25, sky: 29.25, dive: 35, sea: 41, mount: 49, climb: 60, morph: 60, ion: 66, plasma: 68, space: 73, moon: 77, mars: 84, jupiter: 89, saturn: 94, uranus: 99, neptune: 102, venus: 105.5, mercury: 107.5, sun: 109.5, plunge: 111.5, nova: 113.5, boom: 114.5, phx: 117, wing: 118.5, cry: 120.5, soar: 122.5, dawn: 126.5, earth: 130.5, tear: 134, eye: 139, out: 148.35, end: 149.55 };
