@@ -1,0 +1,45 @@
+// 町の人たち: 肩・腕・脚・髪・上着のある6つの体つき。遠くの影絵でも人に見えるように。1 = 25m なので、背は .070
+import * as THREE from 'three';
+import { fx, rng, clamp, lerp } from '../util.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const SKIN = 0, TOP = 1, LOW = 2, HAIR = 3, SHOE = 4;
+// 点の列にそった、だ円の切り口の管 [x, y, z, よこ, おく]
+const tube = (P, N, part, wave = 0) => { const p = [], id = [], a = [], M = P.length; for (let i = 0; i < M; i++) { const c = V(...P[i]), d = V(...P[Math.min(M - 1, i + 1)]).sub(V(...P[Math.max(0, i - 1)])).normalize(), x = V(1, 0, 0).addScaledVector(d, -d.x).normalize(), z = V().crossVectors(x, d); for (let j = 0; j < N; j++) { const t = j / N * 6.2832, q = c.clone().addScaledVector(x, Math.cos(t) * P[i][3]).addScaledVector(z, Math.sin(t) * P[i][4]); p.push(q.x, q.y, q.z); a.push(part, wave * clamp(i / (M - 1))); } } for (let i = 0; i < M - 1; i++) for (let j = 0; j < N; j++) { const A = i * N + j, B = i * N + (j + 1) % N; id.push(A, A + N, B, B, A + N, B + N); } for (const e of [0, M - 1]) { const k = p.length / 3; p.push(P[e][0], P[e][1], P[e][2]); a.push(part, wave * (e ? 1 : 0)); for (let j = 0; j < N; j++) { const A = e * N + j, B = e * N + (j + 1) % N; id.push(...(e ? [A, k, B] : [B, k, A])); } } return { p, id, a }; };
+const ball = (c, r, part, wave = 0, n = 10) => { const g = new THREE.SphereGeometry(1, n + 2, n), q = g.attributes.position, p = [], a = []; for (let i = 0; i < q.count; i++) { p.push(c[0] + q.getX(i) * r[0], c[1] + q.getY(i) * r[1], c[2] + q.getZ(i) * r[2]); a.push(part, wave); } return { p, id: [...g.index.array], a }; };
+const join = L => { const p = [], id = [], a = []; for (const g of L) { const o = p.length / 3; for (const v of g.p) p.push(v); for (const v of g.a) a.push(v); for (const v of g.id) id.push(v + o); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aP', new THREE.Float32BufferAttribute(a, 2)); g.setIndex(id); g.computeVertexNormals(); return g; };
+// 背の高さ 1 の人。o: 肩はば・腰・すそ（スカートやコート）・髪・腕（右手 [ひじ, 手]、左手）・頭の大きさ
+const body = (o, n) => { const w = o.w, h = o.hip, L = [], f = o.fat ?? 1, hd = o.head ?? 1, st = o.step ?? .02;
+  for (const s of [1, -1]) L.push(tube([[s * .052, .50, 0, .056 * f, .062 * f], [s * .054, .40, .004, .052 * f, .058 * f], [s * .056, .28, .010 + s * st * .5, .038, .043], [s * .058, .20, -.004 + s * st * .7, .037, .043], [s * .058, .06, -.008 + s * st, .025, .029], [s * .058, .035, -.004 + s * st, .027, .031]], n, o.bare ? SKIN : LOW), ball([s * .060, .020, .020 + s * st], [.030, .022, .056], SHOE, 0, 6));
+  if (o.hem) L.push(tube([[0, .54, 0, h * .96, .070 * f], [0, .42, 0, h * 1.10, .088 * f], [0, o.hem, .004, h * 1.32, .108 * f]], n + 4, o.coat ? TOP : LOW));
+  L.push(tube([[0, .475, -.002, h, .068 * f], [0, .53, -.004, h * 1.0, .074 * f], [0, .60, 0, h * .90, .066 * f], [0, .70, .006, w * .84, .078 * f], [0, .765, 0, w * .94, .074], [0, .800, -.006, w * .80, .056], [0, .822, -.008, w * .42, .040], [0, .832, -.006, .034, .036]], n + 4, TOP));
+  L.push(tube([[0, .815, -.006, .031, .034], [0, .862, .004, .028, .031]], n, SKIN), ball([0, .918, .012], [.052 * hd, .066 * hd, .060 * hd], SKIN, 0, n));
+  const H = o.hair; if (H) { L.push(ball([0, .934, -.004], [.060 * hd, .062 * hd, .064 * hd], HAIR, 0, n)); if (H > 1) L.push(tube([[0, .93, -.040, .052, .026], [0, .85, -.046, .050, .024], [0, H > 2 ? .70 : .80, -.050, .034, .016]], n, HAIR)); }
+  if (o.hat) L.push(tube([[0, .950, .004, .066, .070], [0, .985, 0, .056, .058], [0, 1.0, 0, .02, .02]], n, SHOE), tube([[0, .950, .040, .058, .050], [0, .945, .050, .058, .052]], n, SHOE));
+  for (const [s, E, A, wv] of [[1, ...o.r, o.wv ?? 1], [-1, ...o.l, o.wl ?? 0]]) { const S = [s * w * .90, .775, -.004], m = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)); L.push(tube([[...S, .036, .038], [...m(S, E, .5), .031, .033], [...E, .026, .028]], n, TOP, wv * .4), tube([[...E, .026, .027], [...m(E, A, .5), .022, .023], [...A, .015, .018]], n, o.short ? SKIN : TOP, wv), ball([A[0], A[1] + .012, A[2] + .004], [.017, .024, .014], SKIN, wv, 6)); }
+  return join(L); };
+const KIND = [ // 大人の男・髪の長い女の人・コートの人・こども・おじいさん（ぼうし）・エプロンの人
+  { w: .118, hip: .088, r: [[.185, .70, .06], [.165, .93, .10]], l: [[-.150, .62, .01], [-.150, .49, .05]], hair: 1, step: .03 },
+  { w: .096, hip: .086, r: [[.150, .72, .08], [.120, .94, .13]], l: [[-.125, .64, .03], [-.050, .70, .10]], hair: 3, hem: .30, bare: 1, step: .02 },
+  { w: .114, hip: .094, r: [[.17, .66, .07], [.13, .84, .16]], l: [[-.145, .62, .0], [-.148, .49, .03]], hair: 1, hem: .34, coat: 1, step: .05 },
+  { w: .108, hip: .092, r: [[.17, .84, .04], [.17, 1.04, .05]], l: [[-.17, .84, .04], [-.17, 1.03, .05]], hair: 1, head: 1.32, short: 1, fat: 1.1, step: .04, wl: 1 },
+  { w: .108, hip: .098, r: [[.155, .65, .06], [.12, .80, .16]], l: [[-.14, .62, .02], [-.13, .50, .09]], hat: 1, hair: 1, fat: 1.12, step: .01 },
+  { w: .104, hip: .094, r: [[.165, .70, .08], [.15, .92, .13]], l: [[-.165, .70, .08], [-.15, .90, .13]], hair: 2, hem: .40, short: 1, fat: 1.05, wl: 1 }];
+export const HAND = KIND.map(k => k.r[1]);
+export class People {
+  // list: [{x, z, s（背の倍率）, p（くせ）}]
+  constructor(root, list, low) {
+    const r = rng(515), col = (...c) => new THREE.Color(...c), cl = [[.42, .43, .46], [.07, .10, .19], [.40, .09, .08], [.46, .34, .13], [.09, .21, .33], [.50, .46, .38], [.14, .24, .15], [.30, .16, .27]]; this.list = list; this.U = { uDim: { value: 1 }, uLit: { value: 0 }, uWv: { value: 0 } };
+    this.mat = fx(new THREE.MeshStandardMaterial({ roughness: .82 }), { key: 'ppl', uniforms: this.U, vPars: 'attribute vec2 aP; attribute vec4 aH; varying float vP; varying vec3 vO; flat varying vec4 vH; uniform float uWv,uLit;', vBegin: 'vP=aP.x; vH=aH; vO=position; { float a=aP.y*(sin(uTime*(5.2+aH.x*2.)+aH.y*20.)*.16*uWv-sign(position.x)*uLit*1.45), c=cos(a), s=sin(a); vec2 o=vec2(sign(position.x)*.11,.77), q=transformed.xy-o; if(aP.y>.01) transformed.xy=o+vec2(q.x*c-q.y*s,q.x*s+q.y*c); }',
+      fPars: 'varying float vP; varying vec3 vO; flat varying vec4 vH; uniform float uDim,uLit;', color: `{ float k=floor(vP+.5); vec3 t=diffuseColor.rgb, sk=mix(vec3(.62,.38,.26),vec3(.34,.19,.12),vH.z*vH.z), lo=vH.w<.35?vec3(.045,.06,.11):vH.w<.6?vec3(.06,.058,.055):vH.w<.8?vec3(.22,.18,.13):vec3(.13,.14,.16); vec3 hr=vH.y<.72?vec3(.018,.014,.012):vH.y<.86?vec3(.10,.05,.025):vec3(.34,.33,.32);
+        float fo=texture2D(uNoise,vO.xy*vec2(3.,1.2)+vH.xy).a; if(k==1.){ float st=step(.72,vH.z)*step(.5,fract(vO.y*22.)); t*=.72+.55*fo; t=mix(t,t*.45+.10,st*.7); t*=mix(1.,.55,smoothstep(.006,.002,abs(vO.x))*step(0.,vO.z)); } diffuseColor.rgb=(k==0.?sk:k==1.?t:k==2.?lo*(.75+.5*fo):k==3.?hr*(.7+.7*fo):vec3(.04,.036,.034))*uDim; }`,
+      metal: ' ', emis: '{ vec3 l=vec3(.25,.66,.12)-vO; float d=length(l); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*uLit*vH.x*2.2*exp(-d*4.2)*(.35+.65*max(0.,dot(normalize(l),normalize(vO-vec3(0.,vO.y,-.02))))); }' });
+    this.k = KIND.map((o, i) => { const L = list.filter((_, j) => j % 6 === i), g = body(o, low ? 6 : 10), H = new Float32Array(L.length * 4); L.forEach((p, j) => { p.kind = i; p.h = r(); H.set([.55 + .45 * r(), r(), r(), r()], j * 4); }); g.setAttribute('aH', new THREE.InstancedBufferAttribute(H, 4)); const m = new THREE.InstancedMesh(g, this.mat, L.length); L.forEach((_, j) => m.setColorAt(j, col(...cl[Math.floor(r() * cl.length)]))); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.visible = false; root.add(m); return { m, L }; });
+    // 手に持ったあかり: 小さなちょうちんと、にじみ
+    this.lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8).scale(1, 1.25, 1), new THREE.MeshBasicMaterial({ color: col(3.4, 2.0, .85) }), list.length); this.lamp.frustumCulled = false; this.lamp.visible = false; root.add(this.lamp); this.M = new THREE.Matrix4(); this.E = new THREE.Euler(); this.Q = new THREE.Quaternion();
+  }
+  // k: 見える 0〜1、hop: とびはねる 0〜1、lit: あかり 0〜1、face(x, z): 向く角
+  update(T, k, hop, lit, face) {
+    const on = k > 0; for (const q of this.k) q.m.visible = on; this.lamp.visible = lit > 0; if (!on) return; this.U.uWv.value = .3 + hop; this.U.uLit.value = lit; const { M, E, Q } = this, hv = V(), n = this.list.length; let i = 0;
+    for (const { m, L } of this.k) { L.forEach((p, j) => { const y = Math.pow(Math.abs(Math.sin(T * 7.854 + p.p * 1.3)), .8) * .016 * hop * (.4 + .6 * p.h), a = face(p.x, p.z) + Math.sin(p.p * 9 + T * .5) * .22, sz = .070 * p.s * (p.kind === 3 ? .66 : 1); M.compose(V(p.x, y, p.z - (1 - k) * .5), Q.setFromEuler(E.set(0, a, Math.sin(T * 1.3 + p.p) * .03)), V(sz, sz, sz)); m.setMatrixAt(j, M); if (lit > 0) { const h = HAND[p.kind], o = clamp((lit * 3.6 - ((i * 37) % n) / n) * 8) * .0031; { const an = -lit * 1.45, x = h[0] - .11, yy = h[1] - .77; hv.set(.11 + x * Math.cos(an) - yy * Math.sin(an), .77 + x * Math.sin(an) + yy * Math.cos(an) - .07, h[2] + .01); } hv.applyMatrix4(M); M.makeScale(o, o, o).setPosition(hv); this.lamp.setMatrixAt(i, M); } i++; }); m.instanceMatrix.needsUpdate = true; } if (lit > 0) this.lamp.instanceMatrix.needsUpdate = true;
+  }
+}

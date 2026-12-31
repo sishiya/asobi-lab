@@ -5,8 +5,16 @@
   <link href="https://sishiya.github.io/asobi-lab/?lang=en"/>
   <link rel="self" href="https://sishiya.github.io/asobi-lab/feed-en.xml"/>
   <id>https://sishiya.github.io/asobi-lab/feed-en.xml</id>
-  <updated>2026-11-11T00:00:00+09:00</updated>
+  <updated>2027-01-01T00:00:00+09:00</updated>
   <author><name>Shishiya</name></author>
+  <entry>
+    <title>Chicken Garden</title>
+    <link href="https://sishiya.github.io/asobi-lab/chicken-garden/?lang=en"/>
+    <id>https://sishiya.github.io/asobi-lab/chicken-garden/?lang=en</id>
+    <published>2027-01-01T00:00:00+09:00</published>
+    <updated>2027-01-01T00:00:00+09:00</updated>
+    <summary>Watch chickens and chicks wander around a garden. Scatter some feed, follow one bird, or pick morning, noon or evening. But press &quot;Take flight&quot; or &quot;Daybreak&quot; and things in the garden start to get strange. Two short films of about three minutes each. You can take the controls for a little while, or just sit back and watch to the end. The graphics are heavy, so a computer is recommended.</summary>
+  </entry>
   <entry>
     <title>Koenoko</title>
     <link href="https://sishiya.github.io/asobi-lab/voice-pet/?lang=en"/>

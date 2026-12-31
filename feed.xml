@@ -5,8 +5,16 @@
   <link href="https://sishiya.github.io/asobi-lab/"/>
   <link rel="self" href="https://sishiya.github.io/asobi-lab/feed.xml"/>
   <id>https://sishiya.github.io/asobi-lab/feed.xml</id>
-  <updated>2026-11-11T00:00:00+09:00</updated>
+  <updated>2027-01-01T00:00:00+09:00</updated>
   <author><name>しし屋</name></author>
+  <entry>
+    <title>にわとりの庭</title>
+    <link href="https://sishiya.github.io/asobi-lab/chicken-garden/"/>
+    <id>https://sishiya.github.io/asobi-lab/chicken-garden/</id>
+    <published>2027-01-01T00:00:00+09:00</published>
+    <updated>2027-01-01T00:00:00+09:00</updated>
+    <summary>にわとりとひよこが気ままに歩く庭を、ながめる作品。えさをまいたり、一羽についていったり、朝・昼・夕を選んだり。ところが「旅立ち」と「夜明け」を押すと、庭のようすがおかしくなっていく。3分ほどの短編が2本。とちゅうで少しだけ操縦もできて、見ているだけでも最後まで進む。描きこみが重めなので、パソコンがおすすめ。</summary>
+  </entry>
   <entry>
     <title>こえのこ</title>
     <link href="https://sishiya.github.io/asobi-lab/voice-pet/"/>

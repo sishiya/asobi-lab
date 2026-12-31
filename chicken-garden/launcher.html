@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>にわとりの庭 過去の版</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🐓</text></svg>">
+<style>
+/* 1段組み: 節目の版はカード、ほかの版は表 */
+:root{--bg:#f4f1e2;--ink:#5b4a3a;--muted:#8a7a68;--line:#e2d6bf;--panel:#fffaf0;--acc:#a8502a}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 16px 64px;display:flex;flex-direction:column;gap:28px}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--muted)}
+h1{font-weight:800;font-size:34px;margin:6px 0 0;color:var(--acc)}
+h2{font-size:12px;letter-spacing:.18em;color:var(--muted);font-weight:700;margin:0 0 10px}
+.cards{display:flex;flex-direction:column;gap:12px}
+.card{display:grid;grid-template-columns:auto 1fr auto;gap:6px 18px;align-items:start;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
+.card:hover,.latest{border-color:var(--acc)}
+.ver{font-size:13px;color:var(--acc);padding-top:3px;font-weight:700}
+.card b{font-size:17px}
+.card p{margin:4px 0 0;font-size:13px;line-height:1.75;color:var(--muted)}
+.date{font-size:11px;color:var(--muted);white-space:nowrap;padding-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);white-space:nowrap}
+td a,.foot a{color:var(--ink)}
+.foot{font-size:13px;display:flex;gap:16px}
+@media (max-width:520px){.card{grid-template-columns:1fr}.date{padding:0}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+  <header><div class="eyebrow">CHICKEN-GARDEN · VERSIONS</div><h1>にわとりの庭</h1></header>
+  <section>
+    <h2>ターニングポイント</h2>
+    <div class="cards">
+      <a class="card latest" href="index.html"><span class="ver">最新</span><div><b>いまの版（ver. 0.2）</b><p>庭をながめる・えさをまく・ついていく。短編「旅立ち」「夜明け」。</p></div><span class="date">2027-01-01</span></a>
+    </div>
+  </section>
+  <section>
+    <h2>すべての版</h2>
+    <table>
+      <tr><td>v004-daybreak</td><td>2本目の短編「夜明け」。英題を Chicken Garden に、フォルダも chicken-garden に。庭のえさを小さく。入口に移した（ver. 0.2）</td></tr>
+      <tr><td>v003-volume</td><td>音のボタンを上下にドラッグして、全体の音量を変えられるようにした（はじめは 50）</td></tr>
+      <tr><td>v002-farewell</td><td>ボスが雲の中から出る・飛ぶときに舵が動く・火の鳥を大きく・涙の場面の作り直し・太陽の前の曲のつなぎ目をなくした</td></tr>
+      <tr><td>v001-garden</td><td>はじめの公開。庭と短編「旅立ち」（保管庫に掲載。ver. 0.1）</td></tr>
+    </table>
+  </section>
+  <p class="foot"><a href="index.html">庭へ</a><a href="../index.html">あそびラボの入口へ</a></p>
+</main>
+</body>
+</html>

@@ -188,6 +188,9 @@ h2+.grid{margin-top:0}
 // video は遊び方の動画 {id: YouTube の動画 ID, at: 公開日時}（例 video:{id:'xxxxxxxxxxx', at:'2026-10-25T21:00:00+09:00'}）。at を過ぎるとカードに「▶ 遊び方の動画」が出る。足すのは公開されてから（まなびラボと同じ）。
 // title_en・desc_en は英語の入口での名前と説明。en:true は、ゲームの中も英語に切り替えられるもの（ないものは「Japanese only」と出す）。
 const GAMES = [
+  {id:'chicken-garden', title:'にわとりの庭', cat:'action', created:'2027-01-01', updated:'2027-01-01',
+   desc:'にわとりとひよこが気ままに歩く庭を、ながめる作品。えさをまいたり、一羽についていったり、朝・昼・夕を選んだり。ところが「旅立ち」と「夜明け」を押すと、庭のようすがおかしくなっていく。3分ほどの短編が2本。とちゅうで少しだけ操縦もできて、見ているだけでも最後まで進む。描きこみが重めなので、パソコンがおすすめ。',
+   title_en:'Chicken Garden', desc_en:'Watch chickens and chicks wander around a garden. Scatter some feed, follow one bird, or pick morning, noon or evening. But press "Take flight" or "Daybreak" and things in the garden start to get strange. Two short films of about three minutes each. You can take the controls for a little while, or just sit back and watch to the end. The graphics are heavy, so a computer is recommended.', en:true},
   {id:'voice-pet', title:'こえのこ', cat:'sim', created:'2026-11-11', updated:'2026-11-11',
    desc:'声をかけると、巣に羊毛があつまって、たまごになる。かえる子の体と色は、あなたの声しだい。子は自分の体で歩き方を練習して、よちよちから、ころばずに、曲がれるように。いっしょに野へでかけて種を連れ帰り、庭に花を咲かせよう。マイクの声は送らず、保存もしない。マイクがなくても遊べる。',
    title_en:'Koenoko', desc_en:'Talk to the nest and wool gathers into an egg. The little one that hatches gets its body and colors from your voice. It practices walking with its own body, from wobbling to steady steps and turns. Go out to the fields together, bring seeds home, and grow flowers in your garden. Your voice is never sent or saved, and you can play without a mic.', en:true},
