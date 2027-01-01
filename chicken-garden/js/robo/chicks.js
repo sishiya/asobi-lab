@@ -40,19 +40,34 @@ export class Chicks {
   slot(o, r, out) { const L = FL[o.k], a = ang(o.k) + .025 * Math.sin(G.uTime.value * 1.7 - o.k * .5), d = .35 + o.u * L, w = this.wid(o.u, o.k) * o.v, c = Math.cos(a), s = Math.sin(a); return out.set(o.s * (.14 + c * d - s * w), 1.0 + s * d + c * w, -.42 - .15 * d + (o.a - .5) * .10).applyMatrix4(r.root.matrixWorld); }
   // 地球の目印の点とカメラ（story の cuts から）
   space(t) { const R = 24, sun = G.uSunDir.value, x = V().crossVectors(sun, V(0, 1, 0)).normalize(), back = sun.clone().multiplyScalar(-1).addScaledVector(x, 1.05).normalize(), P = this.gp.clone().addScaledVector(back, lerp(66, 58, t)); return { P, back, R, x }; }
+  // 脇道と庭先からの道すじ: 家のあいだ → 脇道 → 草地をななめに → 県道の流れへ。角は少し丸める
+  lanes(roof) {
+    const r = rng(2027), P = []; for (let m = 19; m <= 25; m++) for (const sx of [1, -1]) for (let n = 0; n < (m % 3 ? 1 : 2); n++) for (let a = 0; a <= 4; a++) for (const up of [1, -1]) {
+      const zs = .7 + m * 1.2, x0 = 1.05 + n * 2 + (n ? .13 : 0) + .02, W = 1.05 + (n + 1) * 2 - .15 - x0, xa = sx * (x0 + W * a / 4), zh = zs + up * (.35 + .5 * r()); if (sx > 0 && Math.abs(zs - 27.1) < .1) continue; // 自販機の塀
+      let ok = true; for (let i = 0; i <= 20 && ok; i++) ok = !roof(xa, lerp(zh, zs, i / 20)); if (ok) P.push({ xa, zh, zs, sx });
+    } return P;
+  }
+  side(o, s, out) { // s: 道のりの長さ
+    const q = o.q, z1 = q.zs + (o.b - .5) * .16, xl = (o.c + o.d - 1) * .42, x1 = q.sx * (.98 + .12 * o.d), xa = q.xa + (o.c - .5) * .05, A = Math.abs(z1 - q.zh), B = Math.abs(xa - x1), dz = .30 + .45 * o.a, C = Math.hypot(x1 - xl, dz);
+    if (s < A) return out.set(xa, 0, lerp(q.zh, z1, s / A)); if ((s -= A) < B) return out.set(lerp(xa, x1, s / B), 0, z1); if ((s -= B) < C) return out.set(lerp(x1, xl, s / C), 0, z1 + dz * s / C); return out.set(xl, 0, z1 + dz + s - C);
+  }
   // K: 時刻表、r: ロボ、lit(k): 羽 k の光り 0〜、heat: 色の段
-  update(T, K, r, lit, heat, cam, gnd) {
+  update(T, K, r, lit, heat, cam, gnd, roof) {
     const AF = K.after - 1; // ここから、散った光の粒が舞いおりて、ひよこにもどる
     const ms = this.ms, n0 = this.n0, vis = v => { for (const q of ms) q.m.visible = v; }, N = this.n, on = T > K.charge && T < K.home, sp = T >= K.gb && T < K.flock; this.globe.visible = sp; if (this.sky) this.sky.visible = !sp; heatCol(heat, this.u.uHeat.value).multiplyScalar(1.6); for (const { o, s, k } of this.vane) { const v = on && T > K.flock && T < K.after ? lit(k) * (1 - S(K.blast + .3, K.blast + 1.6, T)) : 0; o.visible = v > .01; if (!o.visible) continue; o.material.uniforms.uK.value = v; o.matrixAutoUpdate = false; o.matrix.compose(V(s * .14, 1.0, -.46), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, ang(k) + .025 * Math.sin(G.uTime.value * 1.7 - k * .5))), V(1, 1, 1)); if (s < 0) o.matrix.premultiply(new THREE.Matrix4().makeScale(-1, 1, 1)); o.matrix.multiply(new THREE.Matrix4().makeRotationY(.149)).premultiply(r.root.matrixWorld); o.matrixWorldNeedsUpdate = true; }
     if (sp) { const t = (T - K.gb) / (K.flock - K.gb), { back, R, x } = this.space(t); this.earth.place(this.gp.x, this.gp.y, this.gp.z, R); this.earth.rotation.set(.4, 2.1 + t * .06, 0); this.earth.updateMatrixWorld(true); const tg = back.clone().addScaledVector(x, .10).add(V(0, .16, 0)).normalize(), lo = tg.clone().applyQuaternion(this.earth.quaternion.clone().invert()); this.arc.material.uniforms.uTg.value.copy(lo); this.arc.material.uniforms.uK.value = t; this.hub.position.copy(this.gp).addScaledVector(tg, R * 1.02); this.hub.quaternion.setFromUnitVectors(V(0, 0, 1), back); this.hub.scale.setScalar(R * (.25 + .75 * t * t)); this.hub.material.uniforms.uK.value = .3 + 1.5 * t * t; vis(false); return; }
     vis(on); if (!on) return; const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = V(), p = V(), a = V(), b = V(), z0 = K.vz; let fly = 0;
     const put = (i, sc, yaw, pit = 0, rol = 0, g = 0) => { const o = i < n0 ? ms[0] : ms[1], n = i < n0 ? i : i - n0; M.compose(p, q.setFromEuler(e.set(pit, yaw, rol, 'YXZ')), s.setScalar(sc)); o.m.setMatrixAt(n, M); o.gl.array[n] = g; }, no = i => { M.makeScale(0, 0, 0); (i < n0 ? ms[0] : ms[1]).m.setMatrixAt(i < n0 ? i : i - n0, M); };
-    const zc = K.fz, sz = this.low ? .105 : .070, gather = T < AF && T >= K.gb, w3 = T - K.flock;
+    const zc = K.fz, sz = this.low ? .105 : .070, nS = n0 + Math.floor((N - n0) * (this.low ? .5 : .27)), gather = T < AF && T >= K.gb, w3 = T - K.flock;
     for (let i = 0; i < N; i++) { const o = this.L[i];
       if (T < K.street) { // 自販機の下から、つぎつぎに
         const t = T - K.vend - .10 - i * .021 - (i > 5 ? .12 : 0), nn = 90; if (i >= nn || t < 0) { no(i); continue; } const w = Math.min(1, t / .5), x = lerp(.526, .37 + .11 * o.a, S(0, 1, w)), z = z0 + (o.b - .5) * .030 + Math.max(0, t - .24) * (.12 + .05 * o.c) + (o.d - .5) * .06 * w; p.set(x, .0008, z); put(i, (.0125 + .003 * o.a) * S(0, .08, t), lerp(-PI / 2, .1, S(.18, .55, t)) + .15 * Math.sin(t * 9 + i), 0, 0, .04); }
+      else if (T < K.gb && i >= nS) { // 脇道や庭先から、つぎつぎに合流する
+        const P = this.paths ??= this.lanes(roof ?? (() => 0)); o.q ??= P[Math.floor(o.u * 977 + i * 7) % P.length]; const t = T - K.street, Lq = 1.9 + Math.abs(o.q.xa), s1 = (o.a * 7.31 % 1 * Lq + t * (1.1 + .5 * o.b)) % Lq;
+        this.side(o, Math.max(0, s1 - .05), a); this.side(o, s1 + .05, b); p.copy(a).add(b).multiplyScalar(.5); p.x += .010 * Math.sin(T * 6 + i); if (cam && p.distanceTo(cam) < .16) { no(i); continue; }
+        put(i, (.0150 + .006 * o.a) * (this.low ? 1.35 : 1) * S(0, .12, s1) * (1 - S(Lq - .15, Lq, s1)), Math.atan2(b.x - a.x, b.z - a.z) + .16 * Math.sin(T * 5 + i), 0, 0, .10); }
       else if (T < K.gb) { // 道いっぱいの列。手前ほど細かい形を使う
-        const t = T - K.street, sp = 1.25 + .5 * o.a, L = i < n0 ? 3.0 : 11, z = (i < n0 ? 29.6 : 22.4) + (o.b * L + t * sp) % L, x = (o.c + o.d - 1) * .40; p.set(x + .010 * Math.sin(T * 6 + i), 0, z); if (cam && p.distanceTo(cam) < .13) { no(i); continue; } put(i, .0150 + .006 * o.a, .16 * Math.sin(T * 5 + i), 0, 0, .10); }
+        const t = T - K.street, sp = 1.25 + .5 * o.a, L = i < n0 ? 3.0 : 11, z = (i < n0 ? 29.6 : 22.4) + (o.b * L + t * sp) % L, x = (o.c + o.d - 1) * .40; p.set(x + .010 * Math.sin(T * 6 + i), 0, z); if (cam && p.distanceTo(cam) < .13) { no(i); continue; } put(i, (.0150 + .006 * o.a) * (this.low && i >= n0 ? 1.35 : 1), .16 * Math.sin(T * 5 + i), 0, 0, .10); }
       else if (T < AF) { // 四方の地面をうめて走りより → 5本の流れになって、らせんに昇り → 1枚ずつ羽になる
         if (w3 < -.3) { no(i); continue; } const t = w3 + 1.5 - o.a * 3.9 - (o.k > 3 ? .1 : 0), R1 = 2.0, R2 = 2.0, R3 = 1.35; // 走る・昇る・ならぶ、の秒
         const j = Math.floor(o.b * 5), rib = j * 1.2566 + (o.c - .5) * .55 + (o.d - .5) * .18, thr = rib - 2.5, y1 = .25 + 3.7, rin = 1.15 + .35 * o.d;

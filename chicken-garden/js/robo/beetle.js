@@ -57,7 +57,7 @@ export class Beetle {
     for (const L of this.legs) {
       if (this.air > 0 && !L.ov) { const t = G.uTime.value; this.foot(L, tmp); tmp.lerp(this.at(L.s * (.62 + .1 * Math.sin(t * 5 + L.i * 2)), -.62 - .06 * Math.sin(t * 6 + L.i), [.72, .0, -.75][L.i]), this.air); L.w.copy(tmp); L.u = 1; continue; }
       if (L.ov) { L.w.copy(L.ov); L.u = 1; continue; } this.foot(L, tmp); const d = Math.hypot(tmp.x - L.w.x, tmp.z - L.w.z), far = d > 1.5 * this.k; if (far && !small) { L.w.copy(tmp); L.u = 1; continue; }
-      if (L.u >= 1 && d > (small ? .7 : .34) * this.k && mv < (small ? 4 : 3)) { L.u = 0; mv++; L.from.copy(L.w); L.to.copy(tmp).addScaledVector(V(tmp.x - L.w.x, 0, tmp.z - L.w.z), .3); L.to.y = this.city.roofAt(L.to.x, L.to.z); } if (L.u < 1) { L.u = Math.min(1, L.u + dt / (small ? .05 : this.fast ? .10 : .24)); const e = sstep(0, 1, L.u); L.w.lerpVectors(L.from, L.to, e); L.w.y += Math.sin(Math.PI * Math.pow(e, .8)) * .34 * this.k; if (L.u === 1) this.cb?.(L.w, L); }
+      if (L.u >= 1 && d > (small ? .7 : .34) * this.k && mv < (small ? 4 : 3)) { L.u = 0; mv++; L.from.copy(L.w); L.to.copy(tmp).addScaledVector(V(tmp.x - L.w.x, 0, tmp.z - L.w.z), .3); L.to.y = this.city.roofAt(L.to.x, L.to.z); this.pre?.(L.to, small ? .05 : this.fast ? .10 : .24); } if (L.u < 1) { L.u = Math.min(1, L.u + dt / (small ? .05 : this.fast ? .10 : .24)); const e = sstep(0, 1, L.u); L.w.lerpVectors(L.from, L.to, e); L.w.y += Math.sin(Math.PI * Math.pow(e, .8)) * .34 * this.k; if (L.u === 1) this.cb?.(L.w, L); }
     }
     this.pose();
   }

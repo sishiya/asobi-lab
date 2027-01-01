@@ -119,6 +119,7 @@ export function buildSuburb(scene, low) {
   const free = (a, b, g = .06) => { let f = 1; for (const { x, z, w, d, h } of NR) { let t0 = 0, t1 = 1; for (const [p, q, lo, hi] of [[a.x, b.x, x - w - g, x + w + g], [a.z, b.z, z - d - g, z + d + g], [a.y, b.y, -9, h + g]]) { const v = q - p; if (Math.abs(v) < 1e-6) { if (p < lo || p > hi) t1 = -1; continue; } const m = (lo - p) / v, n = (hi - p) / v; t0 = Math.max(t0, Math.min(m, n)); t1 = Math.min(t1, Math.max(m, n)); } if (t0 <= t1 && t0 > 0) f = Math.min(f, t0); } return f; };
   const act = new Set(), IM = o => { o.m.instanceMatrix.needsUpdate = true; };
   return { root, free, shade: v => people.U.uDim.value = v, holes, bits, sink: (x, z) => holes.sink(x, z), top: (x, z) => holes.top(x, z), cr: root.userData.cr.value, ci: 0, count: { bug: 0, hen: 0 }, D, homes: roofs.filter(o => o.home).length,
+    homeAt: (x, z) => roofs.some(o => Math.abs(x - o.x) < o.w && Math.abs(z - o.z) < o.d),
     roofAt(x, z) { for (const { x: a, z: b, w, d, h } of NR) if (Math.abs(x - a) < w && Math.abs(z - b) < d) return h; return 0; },
     crack(x, z, s) { this.cr[this.ci++ % 5].set(x, z, s, Math.random() * 9); },
     // こわす: 中心・半径・つよさ（0〜1）・だれが（bug 敵 / hen にわとり）。こわれた物の場所を返す
